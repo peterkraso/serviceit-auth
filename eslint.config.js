@@ -16,6 +16,7 @@ module.exports = [
       'max-lines-per-function': ['warn', 40],
       'max-depth': ['warn', 3],
       'no-console': 'warn',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       eqeqeq: 'error',
       'prefer-const': 'error',
       'no-var': 'error',
