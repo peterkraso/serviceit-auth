@@ -1,6 +1,6 @@
 # ServiceIT – System obsługi serwisu komputerowego
 
-![CI/CD](https://github.com/TWOJ-LOGIN/serviceit-auth/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD](https://github.com/peterkraso/serviceit-auth/actions/workflows/ci-cd.yml/badge.svg)
 
 **ServiceIT** to aplikacja internetowa dla serwisu komputerowego. Klient zakłada konto, zgłasza usterkę
 i śledzi status naprawy, serwisant prowadzi diagnostykę i naprawy, a administrator zarządza kontami
@@ -49,7 +49,7 @@ jakość: ESLint 9 z eslint-plugin-sonarjs i eslint-plugin-security, Prettier; C
 ## Instalacja i uruchomienie
 
 ```bash
-git clone https://github.com/TWOJ-LOGIN/serviceit-auth.git
+git clone https://github.com/peterkraso/serviceit-auth.git
 cd serviceit-auth
 npm install
 cp .env.example .env          # uzupełnij JWT_SECRET własnym długim losowym ciągiem
