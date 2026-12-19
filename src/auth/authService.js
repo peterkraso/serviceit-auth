@@ -16,6 +16,7 @@ function createAuthService(userRepository, config) {
 
   async function login({ email, password }) {
     const user = await userRepository.findByEmail(email);
+    console.log('DEBUG login', email, password);
     const passwordOk = user ? await bcrypt.compare(password, user.passwordHash) : false;
     if (!passwordOk) {
       // Ten sam komunikat dla obu przypadków – nie zdradzamy, czy konto istnieje.
