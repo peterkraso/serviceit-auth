@@ -1,4 +1,5 @@
 name: CI/CD
+# Pipeline CI/CD ServiceIT – etapy 01-06
 
 on:
   push:
