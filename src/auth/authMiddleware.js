@@ -1,19 +1,22 @@
-const authService = require('./authService');
+const { UnauthorizedError } = require('../errors');
 
-function createRequireAuth(tokenBlacklist) {
+function extractBearerToken(header = '') {
+  return header.startsWith('Bearer ') ? header.slice(7) : null;
+}
+
+function createRequireAuth(authService, tokenBlacklist) {
   return function requireAuth(req, res, next) {
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+    const token = extractBearerToken(req.headers.authorization);
     if (!token || tokenBlacklist.has(token)) {
-      return res.status(401).json({ error: 'Wymagane zalogowanie' });
+      throw new UnauthorizedError();
     }
     try {
       req.user = authService.verifyToken(token);
-      req.token = token;
-      return next();
     } catch {
-      return res.status(401).json({ error: 'Sesja wygasła – zaloguj się ponownie' });
+      throw new UnauthorizedError('Sesja wygasła – zaloguj się ponownie');
     }
+    req.token = token;
+    next();
   };
 }
 

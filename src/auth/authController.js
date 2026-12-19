@@ -1,20 +1,17 @@
-const authService = require('./authService');
 const { validateRegistration, validateLogin } = require('./validators');
 
 function toPublicUser(user) {
   return { id: user.id, email: user.email, role: user.role };
 }
 
-function createAuthController(userRepository, tokenBlacklist) {
+function createAuthController(authService, tokenBlacklist) {
   async function register(req, res) {
-    const data = validateRegistration(req.body);
-    const user = await authService.register(userRepository, data);
+    const user = await authService.register(validateRegistration(req.body));
     res.status(201).json(toPublicUser(user));
   }
 
   async function login(req, res) {
-    const credentials = validateLogin(req.body);
-    const { token, user } = await authService.login(userRepository, credentials);
+    const { token, user } = await authService.login(validateLogin(req.body));
     res.status(200).json({ token, user: toPublicUser(user) });
   }
 
@@ -23,7 +20,11 @@ function createAuthController(userRepository, tokenBlacklist) {
     res.status(204).send();
   }
 
-  return { register, login, logout };
+  function me(req, res) {
+    res.json({ id: req.user.sub, role: req.user.role });
+  }
+
+  return { register, login, logout, me };
 }
 
 module.exports = { createAuthController };

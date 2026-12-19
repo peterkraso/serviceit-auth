@@ -1,7 +1,10 @@
 const { createApp } = require('./app');
+const { loadConfig } = require('./config');
 const { InMemoryUserRepository } = require('./auth/userRepository');
 
-const port = process.env.PORT || 3000;
-const app = createApp({ userRepository: new InMemoryUserRepository() });
+const config = loadConfig();
+const app = createApp({ userRepository: new InMemoryUserRepository(), config });
 
-app.listen(port, () => console.log(`ServiceIT API działa na porcie ${port}`));
+app.listen(config.port, () => {
+  console.log(`ServiceIT API działa na porcie ${config.port}`);
+});

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const { createApp } = require('../src/app');
 const { InMemoryUserRepository } = require('../src/auth/userRepository');
+const { loadConfig } = require('../src/config');
 
 const validUser = {
   email: 'jan.kowalski@example.com',
@@ -11,9 +12,11 @@ const validUser = {
   lastName: 'Kowalski',
 };
 
+const testConfig = loadConfig({ JWT_SECRET: 'sekret-tylko-do-testow', BCRYPT_SALT_ROUNDS: '4' });
+
 let app;
 beforeEach(() => {
-  app = createApp({ userRepository: new InMemoryUserRepository() });
+  app = createApp({ userRepository: new InMemoryUserRepository(), config: testConfig });
 });
 
 async function registerAndLogin() {
@@ -68,6 +71,22 @@ test('logowanie niepoprawnym hasłem zwraca 401', async () => {
     .send({ email: validUser.email, password: 'ZleHaslo123' });
   assert.equal(res.status, 401);
   assert.equal(res.body.token, undefined);
+});
+
+test('logowanie na nieistniejące konto daje ten sam komunikat co złe hasło', async () => {
+  await request(app).post('/api/auth/register').send(validUser);
+  const wrongPassword = await request(app)
+    .post('/api/auth/login')
+    .send({ email: validUser.email, password: 'ZleHaslo123' });
+  const noAccount = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'nikt@example.com', password: 'ZleHaslo123' });
+  assert.equal(noAccount.status, 401);
+  assert.equal(noAccount.body.error, wrongPassword.body.error);
+});
+
+test('aplikacja nie startuje bez JWT_SECRET', () => {
+  assert.throws(() => loadConfig({}), /JWT_SECRET/);
 });
 
 test('po wylogowaniu token przestaje działać', async () => {
