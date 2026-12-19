@@ -1,0 +1,20 @@
+{
+  "name": "serviceit-auth",
+  "version": "0.1.0",
+  "description": "ServiceIT – moduł rejestracji i logowania użytkowników",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
