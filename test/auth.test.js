@@ -4,13 +4,16 @@ const request = require('supertest');
 const { createApp } = require('../src/app');
 const { InMemoryUserRepository } = require('../src/auth/userRepository');
 const { loadConfig } = require('../src/config');
+const { randomPassword } = require('./helpers');
 
 const validUser = {
   email: 'jan.kowalski@example.com',
-  password: 'BezpieczneHaslo1',
+  password: randomPassword(),
   firstName: 'Jan',
   lastName: 'Kowalski',
 };
+
+const wrongPassword = randomPassword();
 
 const testConfig = loadConfig({ JWT_SECRET: 'sekret-tylko-do-testow', BCRYPT_SALT_ROUNDS: '4' });
 
@@ -44,7 +47,7 @@ test('rejestracja z niepoprawnym e-mailem zwraca 400', async () => {
 test('rejestracja ze zbyt krótkim hasłem zwraca 400', async () => {
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ ...validUser, password: 'krotkie' });
+    .send({ ...validUser, password: randomPassword(7) });
   assert.equal(res.status, 400);
 });
 
@@ -68,21 +71,21 @@ test('logowanie niepoprawnym hasłem zwraca 401', async () => {
   await request(app).post('/api/auth/register').send(validUser);
   const res = await request(app)
     .post('/api/auth/login')
-    .send({ email: validUser.email, password: 'ZleHaslo123' });
+    .send({ email: validUser.email, password: wrongPassword });
   assert.equal(res.status, 401);
   assert.equal(res.body.token, undefined);
 });
 
 test('logowanie na nieistniejące konto daje ten sam komunikat co złe hasło', async () => {
   await request(app).post('/api/auth/register').send(validUser);
-  const wrongPassword = await request(app)
+  const wrongPasswordRes = await request(app)
     .post('/api/auth/login')
-    .send({ email: validUser.email, password: 'ZleHaslo123' });
+    .send({ email: validUser.email, password: wrongPassword });
   const noAccount = await request(app)
     .post('/api/auth/login')
-    .send({ email: 'nikt@example.com', password: 'ZleHaslo123' });
+    .send({ email: 'nikt@example.com', password: wrongPassword });
   assert.equal(noAccount.status, 401);
-  assert.equal(noAccount.body.error, wrongPassword.body.error);
+  assert.equal(noAccount.body.error, wrongPasswordRes.body.error);
 });
 
 test('aplikacja nie startuje bez JWT_SECRET', () => {
