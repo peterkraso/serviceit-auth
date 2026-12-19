@@ -14,6 +14,7 @@ function createApp({ userRepository, config }) {
   const requireAuth = createRequireAuth(authService, tokenBlacklist);
   const auth = createAuthController(authService, tokenBlacklist);
 
+  app.get('/health', (req, res) => res.json({ status: 'ok' }));
   app.post('/api/auth/register', auth.register);
   app.post('/api/auth/login', auth.login);
   app.post('/api/auth/logout', requireAuth, auth.logout);
