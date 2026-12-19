@@ -1,10 +1,20 @@
 const { ValidationError } = require('../errors');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_EMAIL_LENGTH = 254;
 const MIN_PASSWORD_LENGTH = 8;
 
+// Sprawdzenie liniowe zamiast wyrażenia regularnego z nawrotami (ryzyko ReDoS).
+function isValidEmail(email) {
+  if (email.length > MAX_EMAIL_LENGTH || /\s/.test(email)) return false;
+  const at = email.indexOf('@');
+  if (at < 1 || at !== email.lastIndexOf('@')) return false;
+  const domain = email.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  return dot > 0 && dot < domain.length - 1;
+}
+
 function normalizeEmail(email) {
-  if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+  if (typeof email !== 'string' || !isValidEmail(email.trim())) {
     throw new ValidationError('Niepoprawny adres e-mail');
   }
   return email.trim().toLowerCase();
